@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#fffdf5">
+  <meta name="description" content="Sistem Evaluasi & Aspirasi Kantin SMK Negeri 20 Jakarta. Ruang aspirasi siswa tanpa login dan dashboard evaluasi real-time untuk guru & pembina kantin.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KANSPIRA">
+  <title>KANSPIRA — Evaluasi &amp; Aspirasi Kantin SMKN 20 Jakarta</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <style>
+    *, *::before, *::after {
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+      -webkit-tap-highlight-color: transparent !important;
+    }
+    html, body {
+      overscroll-behavior-y: contain;
+    }
+    input, textarea, select, [contenteditable="true"], .selectable-text, .selectable-text * {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      -webkit-touch-callout: default !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Live Offline Screen Overlay -->
+  <div id="offlineOverlay" class="status-screen-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="offlineTitle">
+    <div class="status-card">
+      <div class="window-bar" aria-hidden="true">
+        <div class="window-dots">
+          <span class="w-dot w-pink"></span>
+          <span class="w-dot w-yellow"></span>
+          <span class="w-dot w-mint"></span>
+        </div>
+        <span class="window-title">OFFLINE.EXE</span>
+      </div>
+      <div class="status-card-body">
+        <div class="status-icon-box status-icon-red" aria-hidden="true">📡</div>
+        <span class="step-tag">Koneksi Terputus</span>
+        <h2 id="offlineTitle">Tidak Ada Koneksi Internet</h2>
+        <p>Periksa Wi-Fi atau paket data seluler kamu agar bisa mengirim aspirasi dan menyinkronkan data dengan server KANSPIRA.</p>
+        <div class="status-actions">
+          <button type="button" id="retryOnlineBtn" class="btn-primary" style="margin-left:0;width:100%;">
+            🔄 Coba Lagi
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top App Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="./index.html" class="brand-link" aria-label="KANSPIRA - kembali ke Beranda">
+        <img src="./icons/icon.svg" alt="Logo KANSPIRA" class="brand-logo" width="40" height="40">
+        <div class="brand-text">
+          <span class="brand-title">KANSPIRA</span>
+          <span class="brand-sub">SMK Negeri 20 Jakarta</span>
+        </div>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Navigasi Utama">
+        <a href="./index.html" class="nav-link active">Beranda</a>
+        <a href="./faq.html" class="nav-link">FAQ</a>
+        <a href="./about.html" class="nav-link">Tentang</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="installPwaBtn" class="btn-install hidden" aria-label="Instal Aplikasi">
+          <span aria-hidden="true">📲</span>
+          <span>Instal</span>
+        </button>
+        <a href="./aspirasi.html" class="hdr-btn hdr-btn-yellow">Isi Aspirasi</a>
+        <button type="button" id="brandMenuBtn" class="hamburger-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="appSidebar">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Neo-Brutalist Sidebar Drawer -->
+  <div id="sidebarOverlay" class="sidebar-overlay hidden" aria-hidden="true"></div>
+  <aside id="appSidebar" class="app-sidebar" aria-label="Menu Navigasi" aria-hidden="true">
+    <div class="sidebar-head">
+      <div class="sidebar-brand">
+        <img src="./icons/icon.svg" alt="" class="brand-logo" width="36" height="36">
+        <div>
+          <div class="brand-title">KANSPIRA</div>
+          <div class="brand-sub">Menu Utama</div>
+        </div>
+      </div>
+      <button type="button" id="closeSidebarBtn" class="sidebar-close-btn" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Pilih Halaman">
+      <button type="button" class="sidebar-nav-btn active" data-tab="student" aria-pressed="true">
+        <span class="snav-icon" aria-hidden="true">🏠</span>
+        <span class="snav-text">
+          <strong>Beranda</strong>
+          <small>Halaman utama KANSPIRA</small>
+        </span>
+      </button>
+      <a href="./aspirasi.html" class="sidebar-nav-btn">
+        <span class="snav-icon" aria-hidden="true">💬</span>
+        <span class="snav-text">
+          <strong>Ruang Aspirasi Siswa</strong>
+          <small>Isi survei &amp; saran kantin</small>
+        </span>
+      </a>
+      <a href="./faq.html" class="sidebar-nav-btn">
+        <span class="snav-icon" aria-hidden="true">❓</span>
+        <span class="snav-text">
+          <strong>FAQ</strong>
+          <small>Pertanyaan yang sering diajukan</small>
+        </span>
+      </a>
+      <a href="./about.html" class="sidebar-nav-btn">
+        <span class="snav-icon" aria-hidden="true">ℹ️</span>
+        <span class="snav-text">
+          <strong>Tentang</strong>
+          <small>Tentang aplikasi &amp; versi</small>
+        </span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <span>🏫 SMK Negeri 20 Jakarta</span>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="app-main app-main-full">
+    <!-- ==================== VIEW 1: RUANG ASPIRASI SISWA ==================== -->
+    <section id="studentView" class="view-section active" aria-labelledby="studentHeroTitle">
+      <!-- Neo-Brutalist Full-Bleed Hero Section (Valor-inspired) -->
+      <div class="valor-hero">
+        <!-- Neo-Brutalist Background Elements -->
+        <div class="brutal-bg-shapes" aria-hidden="true">
+          <svg class="nb-shape nb-tri" viewBox="0 0 48 48" fill="none">
+            <polygon points="24,6 42,40 6,40" fill="#34d399" stroke="#111111" stroke-width="3" stroke-linejoin="round"/>
+          </svg>
+          <svg class="nb-shape nb-zigzag" viewBox="0 0 72 24" fill="none">
+            <path d="M4 18 L16 6 L28 18 L40 6 L52 18 L64 6" stroke="#ff6b9d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="nb-shape nb-circle"></span>
+          <span class="nb-shape nb-pill"></span>
+          <span class="nb-shape nb-cross">+</span>
+        </div>
+        <div class="valor-hero-inner">
+          <div class="valor-hero-grid">
+            <div class="valor-hero-left">
+              <h1 id="studentHeroTitle" class="hero-title">SUARAMU BIKIN<br>KANTIN MAKIN <span class="title-marker">NYAMAN!</span></h1>
+              <p class="hero-subtitle">Ruang aspirasi resmi siswa SMKN 20 Jakarta untuk usul menu baru, kritik fasilitas, dan saran kantin secara jujur &amp; anonim.</p>
+              <div class="hero-cta-row">
+                <a href="./aspirasi.html" class="btn-hero-yellow">Isi Aspirasi Sekarang →</a>
+                <a href="./faq.html" class="btn-hero-outline">Lihat FAQ &amp; Alur &gt;</a>
+              </div>
+              <p class="hero-microcopy">⚡ Tanpa Login <span aria-hidden="true">•</span> ⏱️ &lt; 30 Detik <span aria-hidden="true">•</span> 🕵️ Bisa Anonim</p>
+            </div>
+
+            <div class="valor-hero-right" aria-hidden="true">
+              <div class="hero-illustration">
+                <svg viewBox="0 0 360 320" xmlns="http://www.w3.org/2000/svg" class="hero-illu-svg" fill="none" stroke="#111111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- Megaphone (center) -->
+                  <rect x="104" y="150" width="34" height="38" rx="6" fill="#ffffff"/>
+                  <polygon points="138,148 218,108 218,230 138,190" fill="#fde047"/>
+                  <rect x="214" y="100" width="20" height="138" rx="8" fill="#ff6b9d"/>
+                  <path d="M150 192 L172 202 L162 244 Q158 252 148 248 L140 244 Q132 240 134 232 Z" fill="#34d399"/>
+                  <path d="M250 150 L266 142" />
+                  <path d="M252 169 L272 169" />
+                  <path d="M250 188 L266 196" />
+
+                  <!-- Bubble 1: star rating -->
+                  <rect x="22" y="22" width="96" height="64" rx="16" fill="#ffffff"/>
+                  <polygon points="52,86 40,110 78,86" fill="#ffffff" stroke="none"/>
+                  <path d="M52 86 L40 110 L78 86"/>
+                  <rect x="48" y="80" width="30" height="8" fill="#ffffff" stroke="none"/>
+                  <polygon points="70,36 74.4,48 87.1,48.5 77.1,56.4 80.6,68.6 70,61.5 59.4,68.6 62.9,56.4 52.9,48.5 65.6,48" fill="#fde047"/>
+
+                  <!-- Bubble 2: food bowl -->
+                  <rect x="236" y="22" width="102" height="64" rx="16" fill="#34d399"/>
+                  <polygon points="262,86 276,112 296,86" fill="#34d399" stroke="none"/>
+                  <path d="M262 86 L276 112 L296 86"/>
+                  <rect x="260" y="80" width="38" height="8" fill="#34d399" stroke="none"/>
+                  <path d="M268 64 H308 A20 20 0 0 1 268 64 Z" fill="#ff6b9d"/>
+                  <path d="M278 52 Q273 46 278 40" />
+                  <path d="M290 52 Q285 46 290 40" />
+                  <path d="M302 52 Q297 46 302 40" />
+
+                  <!-- Bubble 3: checkmark -->
+                  <rect x="226" y="238" width="110" height="64" rx="16" fill="#ff6b9d"/>
+                  <polygon points="252,238 240,214 280,238" fill="#ff6b9d" stroke="none"/>
+                  <path d="M252 238 L240 214 L280 238"/>
+                  <rect x="248" y="234" width="36" height="8" fill="#ff6b9d" stroke="none"/>
+                  <circle cx="281" cy="270" r="19" fill="#ffffff"/>
+                  <path d="M271 270 L279 278 L292 262" stroke-width="4"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Neo-Brutalist Marquee Strip (Full-Width tepat di bawah Hero) -->
+      <div class="brutal-marquee brutal-marquee-full" aria-hidden="true">
+        <div class="marquee-track">
+          <span>✦ TANPA NAMA, TANPA TAKUT</span>
+          <span>✦ LANGSUNG DIEVALUASI PEMBINA</span>
+          <span>✦ SMKN 20 JAKARTA</span>
+          <span>✦ 3 LANGKAH CEPAT</span>
+          <span>✦ USULKAN MENU FAVORITMU</span>
+          <span>✦ TANPA NAMA, TANPA TAKUT</span>
+          <span>✦ LANGSUNG DIEVALUASI PEMBINA</span>
+          <span>✦ SMKN 20 JAKARTA</span>
+          <span>✦ 3 LANGKAH CEPAT</span>
+          <span>✦ USULKAN MENU FAVORITMU</span>
+          <span>✦ TANPA NAMA, TANPA TAKUT</span>
+          <span>✦ LANGSUNG DIEVALUASI PEMBINA</span>
+          <span>✦ SMKN 20 JAKARTA</span>
+          <span>✦ 3 LANGKAH CEPAT</span>
+          <span>✦ USULKAN MENU FAVORITMU</span>
+          <span>✦ TANPA NAMA, TANPA TAKUT</span>
+          <span>✦ LANGSUNG DIEVALUASI PEMBINA</span>
+          <span>✦ SMKN 20 JAKARTA</span>
+          <span>✦ 3 LANGKAH CEPAT</span>
+          <span>✦ USULKAN MENU FAVORITMU</span>
+        </div>
+      </div>
+
+      <!-- 4 Langkah Penggunaan -->
+      <div class="steps-section">
+        <div class="steps-inner">
+          <div class="valor-cards-row">
+            <article class="valor-mini-card vcard-purple">
+              <span class="step-num">01</span>
+              <h3>Pilih Jurusan &amp; Mode</h3>
+              <p>Tentukan jurusan, kategori favorit, dan mau anonim atau tidak.</p>
+            </article>
+            <article class="valor-mini-card vcard-pink">
+              <span class="step-num">02</span>
+              <h3>Nilai Kondisi Kantin</h3>
+              <p>Ketuk ekspresi untuk kebersihan, harga, rasa, dan layanan.</p>
+            </article>
+            <article class="valor-mini-card vcard-coral">
+              <span class="step-num">03</span>
+              <h3>Tulis Usulan Menu</h3>
+              <p>Pilih waktu dan keluhan cepat, lalu tulis request menu barumu.</p>
+            </article>
+            <article class="valor-mini-card vcard-mint">
+              <span class="step-num">04</span>
+              <h3>Terkirim ke Pembina</h3>
+              <p>Aspirasimu langsung masuk dashboard untuk ditindaklanjuti.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom White Section -->
+      <div class="valor-bottom-cta">
+        <div class="brutal-bottom-shapes" aria-hidden="true">
+          <span class="nb-shape nb-arch-left"></span>
+          <svg class="nb-shape nb-diamond" viewBox="0 0 40 40" fill="none">
+            <rect x="10" y="10" width="20" height="20" transform="rotate(45 20 20)" fill="#fde047" stroke="#111111" stroke-width="3"/>
+          </svg>
+        </div>
+        <h2>Ada yang mau kamu sampaikan soal kantin?</h2>
+        <div class="hero-cta-row" style="justify-content:center;">
+          <a href="./aspirasi.html" class="btn-hero-yellow">Isi Aspirasi Sekarang</a>
+        </div>
+      </div>
+
+      <footer class="app-footer">
+        <p>&copy; 2026 <strong>KANSPIRA</strong> &bull; SMK Negeri 20 Jakarta. All rights reserved.</p>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
